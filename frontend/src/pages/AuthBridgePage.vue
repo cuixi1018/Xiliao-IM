@@ -30,7 +30,7 @@ onMounted(async () => {
 <template>
   <div class="auth-bridge">
     <div class="ab-card">
-      <img class="ab-logo" :src="store.site.siteIconUrl || '/logo.svg'" alt="logo" />
+      <img class="ab-logo" src="/logo.svg" alt="logo" />
       <div v-if="!error" class="ab-msg">正在登录细聊…</div>
       <div v-else class="ab-msg err">{{ error }}</div>
       <button v-if="error" type="button" class="ab-btn" @click="router.replace('/login')">去登录</button>
