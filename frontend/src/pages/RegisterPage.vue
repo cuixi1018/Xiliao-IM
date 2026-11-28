@@ -56,7 +56,7 @@ onMounted(loadInvite);
   <div class="wx-login">
     <div class="wx-login__card">
       <div class="wx-login__brand">
-        <img class="wx-login__logo" :src="store.site.siteIconUrl || '/logo.svg'" alt="logo" />
+        <img class="wx-login__logo" src="/logo.svg" alt="logo" />
         <h1>{{ store.site.siteName }}</h1>
         <p>邀请注册</p>
       </div>
