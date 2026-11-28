@@ -5,7 +5,7 @@ import AppDownloadPrompt from './components/AppDownloadPrompt.vue';
 import OfflineBanner from './components/OfflineBanner.vue';
 import AppAutoUpdate from './components/AppAutoUpdate.vue';
 import { getPrefs } from './app-prefs.js';
-import { isClientApp, isWebOnly } from './platform.js';
+import { isCapacitorApp, isClientApp, isWebOnly } from './platform.js';
 import store from './store.js';
 import {
   startGlobalInbox,
@@ -31,12 +31,24 @@ const showWebDownloadBtn = () => {
   const p = route.path || '';
   if (WEB_HIDE_ROUTES.some((r) => p === r || p.startsWith(r + '/'))) return false;
   if (p.startsWith('/register')) return false;
+  // 聊天页顶部已有「下载 APP」入口；右下角悬浮按钮会压住底部输入框/发送按钮，故隐藏
+  if (p === '/') return false;
   return true;
 };
 function goWebDownload() { window.open('/download', '_blank'); }
 
 let unsubscribeInbox = null;
-function handleOnline() { startGlobalInbox(); }
+function handleOnline() {
+  startGlobalInbox();
+  // APP 断网时原生会回退到本地 https://localhost/ 页面；联网后自动切回线上域名，
+  // 否则接口/WebSocket 会一直指向 localhost 导致收不到消息。
+  try {
+    if (isCapacitorApp() && window.location.hostname === 'localhost') {
+      window.location.replace('https://xl.cuixi.qzz.io/');
+      return;
+    }
+  } catch { /* ignore */ }
+}
 
 function setupInbox() {
   if (!store.session) return;
