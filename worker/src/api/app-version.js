@@ -4,12 +4,15 @@
 const BASE = 'https://xl.cuixi.qzz.io/files/releases/';
 
 const APP_VERSION = {
-  version: '1.03',
-  versionCode: 4,
+  version: '1.04',
+  versionCode: 5,
   releasedAt: '2026-11-28',
   forceUpdate: false,
   developer: 'cuixi1018',
   changelog: [
+    '修复断网后打不开界面：加载失败自动回退本地页面，联网后自动恢复',
+    '修复通知已授权仍显示「点击授权」、点击又不弹申请：正确读取权限状态并可重新授权',
+    '修复网页版右下角「下载 APP」按钮遮挡聊天输入框：聊天页改用顶部入口',
     '修复点击「下载更新」没反应：改用系统级下载，APP/电脑/网页全端可用',
     '打开客户端自动检查更新，发现新版即时提醒',
     '网页版右上角常驻「下载 APP」入口，群聊私聊均可快捷下载',
@@ -28,27 +31,27 @@ const APP_VERSION = {
   ],
   downloads: {
     android: {
-      url: BASE + 'xiliao-v1.03.apk',
+      url: BASE + 'xiliao-v1.04.apk',
       size: '3.2 MB',
-      filename: '细聊-1.03-Android.apk',
+      filename: '细聊-1.04-Android.apk',
       available: true
     },
     windows: {
-      url: BASE + 'xiliao-v1.03.exe',
+      url: BASE + 'xiliao-v1.04.exe',
       size: '100 MB',
-      filename: '细聊-1.03-Windows便携版.exe',
+      filename: '细聊-1.04-Windows便携版.exe',
       available: true
     },
     mac: {
       available: true,
-      x64: { url: BASE + 'xiliao-v1.03-mac-x64.zip', size: '115 MB', filename: '细聊-1.03-macOS-Intel.zip' },
-      arm64: { url: BASE + 'xiliao-v1.03-mac-arm64.zip', size: '111 MB', filename: '细聊-1.03-macOS-Apple芯片.zip' }
+      x64: { url: BASE + 'xiliao-v1.04-mac-x64.zip', size: '115 MB', filename: '细聊-1.04-macOS-Intel.zip' },
+      arm64: { url: BASE + 'xiliao-v1.04-mac-arm64.zip', size: '111 MB', filename: '细聊-1.04-macOS-Apple芯片.zip' }
     },
     linux: {
       available: true,
-      url: BASE + 'xiliao-v1.03-linux.AppImage',
+      url: BASE + 'xiliao-v1.04-linux.AppImage',
       size: '120 MB',
-      filename: '细聊-1.03-Linux.AppImage'
+      filename: '细聊-1.04-Linux.AppImage'
     },
     ios: {
       available: true,
