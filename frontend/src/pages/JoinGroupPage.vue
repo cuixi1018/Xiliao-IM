@@ -51,7 +51,7 @@ onMounted(load);
 <template>
   <div class="join-page">
     <div class="join-card">
-      <img class="brand-logo" :src="store.site.siteIconUrl || '/logo.svg'" alt="logo" />
+      <img class="brand-logo" src="/logo.svg" alt="logo" />
       <div class="brand">{{ store.site.siteName || '细聊' }}</div>
 
       <div v-if="loading" class="state">正在加载群信息…</div>
