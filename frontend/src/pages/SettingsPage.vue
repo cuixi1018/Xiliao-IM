@@ -1566,7 +1566,7 @@ onMounted(() => { if (inClient) checkUpdate(false); });
 /* 更新详情弹窗 */
 .update-dialog { text-align: left; }
 .update-head { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #eee; }
-.update-logo { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 12px; background: #eaf8ef; display: flex; align-items: center; justify-content: center; }
+.update-logo { width: 56px; height: 56px; flex: 0 0 56px; display: flex; align-items: center; justify-content: center; }
 .update-logo img { width: 38px; height: 38px; object-fit: contain; }
 .update-head h3 { margin: 0 0 4px; font-size: 17px; }
 .update-head .sp-sub { margin: 0; }
