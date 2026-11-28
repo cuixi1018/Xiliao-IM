@@ -46,7 +46,7 @@ async function submit() {
   <div class="wx-login">
     <div class="wx-login__card">
       <div class="wx-login__brand">
-        <img class="wx-login__logo" :src="store.site.siteIconUrl || '/logo.svg'" alt="logo" />
+        <img class="wx-login__logo" src="/logo.svg" alt="logo" />
         <h1>{{ store.site.siteName }}</h1>
         <p>连接你我，随时畅聊</p>
       </div>
