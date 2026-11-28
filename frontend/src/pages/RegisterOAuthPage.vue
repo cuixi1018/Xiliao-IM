@@ -119,7 +119,7 @@ async function submit() {
 <template>
   <div class="reg-page">
     <div class="reg-card">
-      <img class="brand-logo" :src="store.site.siteIconUrl || '/logo.svg'" alt="logo" />
+      <img class="brand-logo" src="/logo.svg" alt="logo" />
       <div class="brand">{{ store.site.siteName }}</div>
       <p class="subtitle">使用熙熙安全账号注册</p>
 
