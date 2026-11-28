@@ -9,7 +9,7 @@ import { getTheme, setTheme as applyTheme } from '../theme.js';
 import { isClientApp } from '../platform.js';
 import { getPrefs, setPrefs } from '../app-prefs.js';
 import { copyText } from '../clipboard-utils.js';
-import { requestNotifyPermission } from '../notify-utils.js';
+import { getNotifyPermissionStatus, requestNotifyPermission } from '../notify-utils.js';
 import { getLocalAppVersion } from '../app-version-reader.js';
 import { openDownloadUrl } from '../download-utils.js';
 
@@ -241,8 +241,11 @@ function onCropPointerUp() {
   cropDragging.value = false;
 }
 
+function onNotifyPermChanged() { refreshNotifyStatus(); }
+
 onBeforeUnmount(() => {
   cropDragging.value = false;
+  window.removeEventListener('xiliao-notify-perm-changed', onNotifyPermChanged);
 });
 
 function getCroppedBlob() {
@@ -380,7 +383,7 @@ function chooseTheme(mode) {
 // ===== 检查更新 =====
 // 本机版本从原生层读取（APK versionName / Electron app.getVersion），
 // 不能写死在前端——否则热加载网页后老用户也会被当成新版本，永远检测不到更新。
-const LOCAL_VERSION = ref('1.03');
+const LOCAL_VERSION = ref('1.04');
 const appInfo = ref(null);
 const checkingUpdate = ref(false);
 const showUpdateDialog = ref(false);
@@ -454,10 +457,41 @@ function updatePref(patch) {
   prefs.value = setPrefs(patch);
 }
 
-// 主动申请系统通知权限（Android 13+ / iOS），解决手机收不到消息提醒
+// 通知授权状态：granted=已开启 / denied=已拒绝(需系统设置) / default=待授权
+const notifyStatus = ref('default');
+const notifyStatusText = computed(() => {
+  if (notifyStatus.value === 'granted') return '已开启';
+  if (notifyStatus.value === 'denied') return '去系统设置开启';
+  return '点击授权';
+});
+async function refreshNotifyStatus() {
+  if (!inClient) { notifyStatus.value = 'granted'; return; }
+  try {
+    notifyStatus.value = await getNotifyPermissionStatus();
+  } catch {
+    notifyStatus.value = 'default';
+  }
+}
+
+// 主动申请系统通知权限（Android 13+ / iOS），解决手机收不到消息提醒。
+// 已授权时不再重复请求（否则不会弹窗，用户误以为没生效）；已拒绝时引导去系统设置。
 async function onEnableNotifyPermission() {
+  await refreshNotifyStatus();
+  if (notifyStatus.value === 'granted') {
+    info.value = '系统通知已开启，无需重复授权';
+    setTimeout(clearMessage, 3000);
+    return;
+  }
+  if (notifyStatus.value === 'denied') {
+    info.value = '通知权限已被拒绝，请到系统设置 → 应用 → 细聊 → 通知中手动开启';
+    setTimeout(clearMessage, 4500);
+    return;
+  }
   await requestNotifyPermission();
-  info.value = '已请求通知权限，若未弹出请到系统设置中开启细聊通知';
+  await refreshNotifyStatus();
+  info.value = notifyStatus.value === 'granted'
+    ? '系统通知已开启'
+    : '已请求通知权限，若未弹出请到系统设置中开启细聊通知';
   setTimeout(clearMessage, 3500);
 }
 
@@ -554,7 +588,13 @@ function clearLocalChatRecords() {
 }
 
 // 进入设置页时静默检查一次更新（仅客户端）
-onMounted(() => { if (inClient) checkUpdate(false); });
+onMounted(() => {
+  window.addEventListener('xiliao-notify-perm-changed', onNotifyPermChanged);
+  if (inClient) {
+    checkUpdate(false);
+    refreshNotifyStatus();
+  }
+});
 </script>
 
 <template>
@@ -713,7 +753,7 @@ onMounted(() => { if (inClient) checkUpdate(false); });
           <button type="button" class="setting-row" @click="onEnableNotifyPermission">
             <span class="setting-row__icon">🔔</span>
             <span class="setting-row__label">开启系统通知权限</span>
-            <span class="setting-row__value">点击授权</span>
+            <span class="setting-row__value">{{ notifyStatusText }}</span>
           </button>
 
           <!-- 应用内更新 -->
