@@ -9,7 +9,7 @@ const desktop = isDesktopApp();
 
 function isOfflineNow() {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
-  if (desktop && typeof window !== 'undefined' && window.__XILIAO_OFFLINE__ === true) return true;
+  if (typeof window !== 'undefined' && window.__XILIAO_OFFLINE__ === true) return true;
   return false;
 }
 
