@@ -88,6 +88,13 @@ export async function requestNotifyPermission() {
     return;
   }
   if (isCapacitor()) {
+    // 优先用原生桥申请 Android 13+ 的 POST_NOTIFICATIONS，才会真正弹出系统授权框
+    try {
+      if (window.XiliaoNative?.requestNotifyPermissions) {
+        window.XiliaoNative.requestNotifyPermissions();
+        return;
+      }
+    } catch { /* ignore */ }
     try {
       const { LocalNotifications } = await import('@capacitor/local-notifications');
       await LocalNotifications.requestPermissions();
@@ -95,4 +102,26 @@ export async function requestNotifyPermission() {
   } else if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
     try { await Notification.requestPermission(); } catch { /* ignore */ }
   }
+}
+
+// 查询当前通知授权状态：'granted' | 'denied' | 'default'
+// 用于设置页正确显示「已开启 / 点击授权」，避免已授权后仍提示点击授权。
+export async function getNotifyPermissionStatus() {
+  if (isDesktop()) return 'granted';
+  if (isCapacitor()) {
+    // 原生桥直接读取 Android 系统权限状态，最准确
+    try {
+      if (window.XiliaoNative?.getNotifyPermissionStatus) {
+        const s = window.XiliaoNative.getNotifyPermissionStatus();
+        if (s === 'granted' || s === 'denied' || s === 'default') return s;
+      }
+    } catch { /* ignore */ }
+    try {
+      const { LocalNotifications } = await import('@capacitor/local-notifications');
+      const perm = await LocalNotifications.checkPermissions();
+      return perm.display || 'default';
+    } catch { return 'default'; }
+  }
+  if (typeof Notification !== 'undefined') return Notification.permission;
+  return 'default';
 }
